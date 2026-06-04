@@ -48,8 +48,9 @@ overflow: visible;
 }
 </style>
 <style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
 pre > code.sourceCode { white-space: pre; position: relative; }
-pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
 pre > code.sourceCode > span:empty { height: 1.2em; }
 .sourceCode { overflow: visible; }
 code.sourceCode > span { color: inherit; text-decoration: inherit; }
@@ -343,137 +344,271 @@ code > span.er { color: #a61717; background-color: #e3d2d2; }
 <p>courieR syncs installed R packages between R versions on the same
 machine. You can migrate from an old version to a new one, keep two
 versions in parity, or selectively push packages in either direction —
-all from a point-and-click dashboard or from the R console.</p>
+all from the R console or from a point-and-click dashboard.</p>
 <div id="installation" class="section level2">
 <h2>Installation</h2>
-<p>Install courieR on any R version you want to work from (it does not
-need to be installed on every version it manages):</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>remotes<span class="sc">::</span><span class="fu">install_github</span>(<span class="st">&quot;lennon-li/courieR&quot;</span>)</span></code></pre></div>
+<p>Install courieR from CRAN:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">&quot;courieR&quot;</span>)</span></code></pre></div>
+<p>The core CLI workflow (<code>find_routes()</code>,
+<code>manifest()</code>, <code>inventory()</code>, <code>ship()</code>)
+has no Shiny dependency. The dashboard (<code>open_hub()</code>)
+requires additional packages:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;shiny&quot;</span>, <span class="st">&quot;bslib&quot;</span>, <span class="st">&quot;bsicons&quot;</span>, <span class="st">&quot;DT&quot;</span>))</span></code></pre></div>
 </div>
 <div id="step-1-discover-your-r-installations" class="section level2">
 <h2>Step 1 — Discover Your R Installations</h2>
 <p><code>find_routes()</code> scans the system and returns a data frame
 of every R version it can find:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="fu">library</span>(courieR)</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>routes <span class="ot">&lt;-</span> <span class="fu">find_routes</span>()</span>
-<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>routes[, <span class="fu">c</span>(<span class="st">&quot;version&quot;</span>, <span class="st">&quot;rscript_path&quot;</span>, <span class="st">&quot;is_current&quot;</span>)]</span>
-<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="co">#&gt;   version                                           rscript_path is_current</span></span>
-<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co">#&gt; 1   4.6.0         C:/Program Files/R/R-4.6.0/bin/x64/Rscript.exe       TRUE</span></span>
-<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co">#&gt; 2   4.5.2         C:/Program Files/R/R-4.5.2/bin/x64/Rscript.exe      FALSE</span></span>
-<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a><span class="co">#&gt; 3   4.5.2  C:/Users/you/AppData/Local/Programs/R/R-4.5.2/bin/...      FALSE</span></span>
-<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a><span class="co">#&gt; 4   4.5.1  C:/Users/you/AppData/Local/Programs/R/R-4.5.1/bin/...      FALSE</span></span>
-<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co">#&gt; 5   4.1.1              C:/Users/you/Documents/R/R-4.1.1/bin/...      FALSE</span></span></code></pre></div>
-<p><code>is_current = TRUE</code> marks the R you are running right
-now.</p>
-<div id="what-gets-detected" class="section level3">
-<h3>What gets detected</h3>
-<p>On <strong>Windows</strong>, <code>find_routes()</code> checks the
-HKLM registry (admin installs), the HKCU registry (non-admin installs
-via the standard CRAN installer), <code>%ProgramFiles%\R</code>,
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="fu">library</span>(courieR)</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>routes <span class="ot">&lt;-</span> <span class="fu">find_routes</span>()</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>routes</span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   version                                          rscript_path is_current</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 1   4.4.2        C:/Program Files/R/R-4.4.2/bin/x64/Rscript.exe       TRUE</span></span>
+<span id="cb3-7"><a href="#cb3-7" tabindex="-1"></a><span class="co">#&gt; 2   4.3.1  C:/Users/you/AppData/Local/Programs/R/R-4.3.1/bin/...      FALSE</span></span>
+<span id="cb3-8"><a href="#cb3-8" tabindex="-1"></a><span class="co">#&gt; 3   4.1.3            C:/Users/you/Documents/R/R-4.1.3/bin/...      FALSE</span></span></code></pre></div>
+<p><code>is_current = TRUE</code> marks the R session you are running
+right now.</p>
+<div id="platform-detection" class="section level3">
+<h3>Platform detection</h3>
+<table>
+<colgroup>
+<col width="35%" />
+<col width="64%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Platform</th>
+<th>Locations checked</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Windows</td>
+<td>HKLM/HKCU registry, <code>%ProgramFiles%\R</code>,
 <code>%LOCALAPPDATA%\Programs\R</code>,
-<code>%USERPROFILE%\Documents\R</code>, and any versions managed by <a href="https://github.com/r-lib/rig">rig</a>.</p>
-<p>On <strong>macOS</strong>, it checks the system R framework
-(<code>/Library/Frameworks/R.framework</code>), the user framework
-(<code>~/Library/Frameworks/R.framework</code>), Homebrew
-(<code>/opt/homebrew/opt/r</code> and <code>/usr/local/opt/r</code>),
-and rig-managed versions.</p>
-<p>On <strong>Linux</strong>, it checks <code>/opt/R</code> (rig
-system-wide), <code>~/.local/share/rig/R</code> (rig user-local), conda
-environments, and the system <code>Rscript</code> on
-<code>$PATH</code>.</p>
+<code>%USERPROFILE%\Documents\R</code>, rig</td>
+</tr>
+<tr class="even">
+<td>macOS</td>
+<td><code>/Library/Frameworks/R.framework</code>,
+<code>~/Library/Frameworks/R.framework</code>, Homebrew
+(<code>/opt/homebrew</code>, <code>/usr/local</code>), rig</td>
+</tr>
+<tr class="odd">
+<td>Linux</td>
+<td><code>/opt/R</code> (rig system), <code>~/.local/share/rig/R</code>
+(rig user), conda envs, system <code>Rscript</code> on
+<code>$PATH</code></td>
+</tr>
+</tbody>
+</table>
 <p>To include a non-standard path, pass it explicitly:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>routes <span class="ot">&lt;-</span> <span class="fu">find_routes</span>(<span class="at">search_paths =</span> <span class="st">&quot;/opt/custom-r/bin/Rscript&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>routes <span class="ot">&lt;-</span> <span class="fu">find_routes</span>(<span class="at">search_paths =</span> <span class="st">&quot;/opt/custom-r/bin/Rscript&quot;</span>)</span></code></pre></div>
+<hr />
 </div>
 </div>
-<div id="step-2a-use-the-dashboard-recommended" class="section level2">
-<h2>Step 2a — Use the Dashboard (Recommended)</h2>
-<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="fu">open_hub</span>()</span></code></pre></div>
-<p>The dashboard opens in your browser. At the top, a header bar lists
-every detected R installation; the two you select are highlighted in
-amber (A) and teal (B).</p>
-<div id="sync-tab" class="section level3">
-<h3>Sync tab</h3>
-<p>The <strong>Sync</strong> tab is the main workflow:</p>
-<ol style="list-style-type: decimal">
-<li><strong>Select first installation</strong> — choose your “A” R from
-the dropdown</li>
-<li><strong>Select second installation</strong> — choose your “B” R</li>
-<li>Click <strong>Compare</strong> — a summary strip appears above the
-table showing how many packages are identical, missing from one side, or
-at different versions</li>
-<li>Review the comparison table (filterable, 50 rows by default)</li>
-<li>Click one of the three sync buttons:
-<ul>
-<li><strong>Copy A → B</strong> — installs or upgrades into B every
-package that A has at a newer or equal version</li>
-<li><strong>Copy B → A</strong> — the reverse</li>
-<li><strong>Two-Way Sync</strong> — brings both installations to full
-parity</li>
-</ul></li>
-</ol>
+<div id="cli-workflow" class="section level2">
+<h2>CLI Workflow</h2>
+<p>The four core functions form a pipeline:</p>
+<pre><code>find_routes()  →  manifest()  →  inventory()  →  ship()
+   discover        scan            compare         migrate</code></pre>
+<div id="step-2-scan-a-library-with-manifest" class="section level3">
+<h3>Step 2 — Scan a library with <code>manifest()</code></h3>
+<p><code>manifest()</code> runs a subprocess under a given Rscript and
+returns every installed package with its version and source:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># scan the first (newest) R</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>src_pkgs <span class="ot">&lt;-</span> <span class="fu">manifest</span>(<span class="at">rscript_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>])</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a><span class="fu">head</span>(src_pkgs[, <span class="fu">c</span>(<span class="st">&quot;package&quot;</span>, <span class="st">&quot;version&quot;</span>, <span class="st">&quot;source&quot;</span>)])</span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a><span class="co">#&gt;     package version source</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a><span class="co">#&gt; 1     broom   1.0.7   CRAN</span></span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a><span class="co">#&gt; 2    callr   3.7.6   CRAN</span></span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co">#&gt; 3   courieR   0.2.0 GitHub</span></span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a><span class="co">#&gt; 4   ggplot2   3.5.1   CRAN</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a><span class="co">#&gt; 5      glue   1.8.0   CRAN</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a><span class="co">#&gt; 6   stringr   1.5.1   CRAN</span></span></code></pre></div>
+<p>Calling <code>manifest()</code> with no arguments scans the library
+of the current R session:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>my_pkgs <span class="ot">&lt;-</span> <span class="fu">manifest</span>()</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="fu">nrow</span>(my_pkgs)</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; [1] 312</span></span></code></pre></div>
+<p>Base and recommended packages are included in the raw manifest.
+Filter them out before comparison:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a>user_pkgs <span class="ot">&lt;-</span> src_pkgs[<span class="fu">is.na</span>(src_pkgs<span class="sc">$</span>priority) <span class="sc">|</span> <span class="sc">!</span>(src_pkgs<span class="sc">$</span>priority <span class="sc">%in%</span> <span class="fu">c</span>(<span class="st">&quot;base&quot;</span>, <span class="st">&quot;recommended&quot;</span>)), ]</span></code></pre></div>
 </div>
-<div id="advanced-tab" class="section level3">
-<h3>Advanced tab</h3>
-<p>The <strong>Advanced</strong> tab gives lower-level access:</p>
-<ul>
-<li><strong>Packages</strong> — full package list for any selected R,
-with version and source</li>
-<li><strong>Delivery Receipt</strong> — results of the last sync
-operation</li>
-<li><strong>Details</strong> — currently selected source and destination
-paths</li>
-<li><strong>Manifest</strong> — raw package manifest export</li>
-</ul>
+<div id="step-3-compare-two-libraries-with-inventory" class="section level3">
+<h3>Step 3 — Compare two libraries with <code>inventory()</code></h3>
+<p><code>inventory()</code> takes two manifests and returns a classified
+diff:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a>src_pkgs <span class="ot">&lt;-</span> <span class="fu">manifest</span>(<span class="at">rscript_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">2</span>])  <span class="co"># old R</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>tgt_pkgs <span class="ot">&lt;-</span> <span class="fu">manifest</span>(<span class="at">rscript_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>])  <span class="co"># new R</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a>comp <span class="ot">&lt;-</span> <span class="fu">inventory</span>(src_pkgs, tgt_pkgs)</span></code></pre></div>
+<p>The result is a list with three elements:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># packages in source but missing from target</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">nrow</span>(comp<span class="sc">$</span>missing)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="co">#&gt; [1] 47</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co"># packages where source has a newer version</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="fu">nrow</span>(comp<span class="sc">$</span>outdated)</span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; [1] 12</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a></span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="co"># packages at the same version in both</span></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="fu">nrow</span>(comp<span class="sc">$</span>same)</span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a><span class="co">#&gt; [1] 201</span></span></code></pre></div>
+<p>Inspect what needs to move:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a>comp<span class="sc">$</span>missing[, <span class="fu">c</span>(<span class="st">&quot;package&quot;</span>, <span class="st">&quot;version&quot;</span>, <span class="st">&quot;source&quot;</span>)]</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="co">#&gt;       package version  source</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="co">#&gt;  1:    bookdown   0.39    CRAN</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt;  2:  brms   2.21.0    CRAN</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt;  3:   officer   0.6.6    CRAN</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;  ...</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a>comp<span class="sc">$</span>outdated[, <span class="fu">c</span>(<span class="st">&quot;package&quot;</span>, <span class="st">&quot;version_src&quot;</span>, <span class="st">&quot;version_tgt&quot;</span>, <span class="st">&quot;source&quot;</span>)]</span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="co">#&gt;    package version_src version_tgt source</span></span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="co">#&gt; 1:  ggplot2       3.5.1       3.4.4   CRAN</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co">#&gt; 2:   tibble       3.2.1       3.2.0   CRAN</span></span></code></pre></div>
 </div>
+<div id="step-4-migrate-with-ship" class="section level3">
+<h3>Step 4 — Migrate with <code>ship()</code></h3>
+<p><code>ship()</code> takes a source and target Rscript path, computes
+the plan internally, and runs it:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ship</span>(</span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>  <span class="at">source_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">2</span>],   <span class="co"># old R — package source</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="at">target_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>]    <span class="co"># new R — install destination</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>)</span></code></pre></div>
+<div id="always-dry-run-first" class="section level4">
+<h4>Always dry-run first</h4>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ship</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  <span class="at">source_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">2</span>],</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">target_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>],</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">dry_run =</span> <span class="cn">TRUE</span></span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>)</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co"># review the plan before anything is installed</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="fu">print</span>(result<span class="sc">$</span>plan)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt;         package action  pak_spec</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt;  1:    bookdown install bookdown</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt;  2:        brms install     brms</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt;  3:     ggplot2 upgrade  ggplot2</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt;  ...</span></span></code></pre></div>
 </div>
-<div id="step-2b-use-the-cli" class="section level2">
-<h2>Step 2b — Use the CLI</h2>
-<p>Prefer code? <code>ship()</code> does the same thing
-programmatically:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># always do a dry run first</span></span>
-<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ship</span>(</span>
-<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="at">source_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">2</span>],   <span class="co"># old R</span></span>
-<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>  <span class="at">target_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>],   <span class="co"># new R (current)</span></span>
-<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a>  <span class="at">dry_run =</span> <span class="cn">TRUE</span></span>
-<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a>)</span>
-<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="fu">print</span>(result<span class="sc">$</span>plan)</span></code></pre></div>
-<p>When you are happy with the plan, run for real. Pass
+<div id="include-version-upgrades" class="section level4">
+<h4>Include version upgrades</h4>
+<p>By default, <code>ship()</code> only installs missing packages. Pass
 <code>upgrade = TRUE</code> to also update packages that are present but
-at an older version (this is what the Sync tab does automatically):</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ship</span>(</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>  <span class="at">source_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">2</span>],</span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  <span class="at">target_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>],</span>
-<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="at">upgrade =</span> <span class="cn">TRUE</span></span>
-<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>)</span>
-<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a><span class="co"># check for any errors</span></span>
-<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>result<span class="sc">$</span>results[result<span class="sc">$</span>results<span class="sc">$</span>status <span class="sc">==</span> <span class="st">&quot;error&quot;</span>, ]</span></code></pre></div>
+at an older version (mirrors what the Sync tab does):</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ship</span>(</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a>  <span class="at">source_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">2</span>],</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>  <span class="at">target_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>],</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a>  <span class="at">upgrade =</span> <span class="cn">TRUE</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a>)</span></code></pre></div>
 </div>
-<div id="inspecting-libraries-manually" class="section level2">
-<h2>Inspecting Libraries Manually</h2>
-<p><code>manifest()</code> lists packages for any R version.
-<code>inventory()</code> compares two manifests:</p>
-<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>a_pkgs <span class="ot">&lt;-</span> <span class="fu">manifest</span>(<span class="at">rscript_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>])</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>b_pkgs <span class="ot">&lt;-</span> <span class="fu">manifest</span>(<span class="at">rscript_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">2</span>])</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>comp <span class="ot">&lt;-</span> <span class="fu">inventory</span>(a_pkgs, b_pkgs)</span>
-<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="fu">nrow</span>(comp<span class="sc">$</span>missing)    <span class="co"># packages in A but not in B</span></span>
-<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="fu">nrow</span>(comp<span class="sc">$</span>outdated)   <span class="co"># packages where A has a newer version than B</span></span></code></pre></div>
+<div id="check-results" class="section level4">
+<h4>Check results</h4>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># summary counts</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>result<span class="sc">$</span>summary</span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a><span class="co">#&gt; $installed   47</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a><span class="co">#&gt; $upgraded    12</span></span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; $failed       1</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt; $skipped      0</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co"># per-package results</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>result<span class="sc">$</span>results[result<span class="sc">$</span>results<span class="sc">$</span>status <span class="sc">==</span> <span class="st">&quot;error&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;package&quot;</span>, <span class="st">&quot;message&quot;</span>)]</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt;    package                         message</span></span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a><span class="co">#&gt; 1:    rJava  installation of rJava failed...</span></span></code></pre></div>
+</div>
+<div id="migrate-github-and-bioconductor-packages" class="section level4">
+<h4>Migrate GitHub and Bioconductor packages</h4>
+<p><code>ship()</code> detects source-specific packages automatically.
+CRAN packages are reinstalled from CRAN; GitHub packages become
+<code>&quot;owner/repo&quot;</code> pak specs; Bioconductor packages use
+<code>&quot;bioc::pkg&quot;</code> specs. No extra configuration needed.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># mixed-source example — all handled automatically</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>result<span class="sc">$</span>plan[, <span class="fu">c</span>(<span class="st">&quot;package&quot;</span>, <span class="st">&quot;source&quot;</span>, <span class="st">&quot;pak_spec&quot;</span>)]</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt;    package   source        pak_spec</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt; 1:  ggplot2     CRAN         ggplot2</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt; 2:  courieR   GitHub  lennon-li/courieR</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt; 3:    DESeq2  Bioconductor  bioc::DESeq2</span></span></code></pre></div>
+<hr />
+</div>
+</div>
+</div>
+<div id="common-recipes" class="section level2">
+<h2>Common Recipes</h2>
+<div id="one-way-migration-old-r-new-r" class="section level3">
+<h3>One-way migration (old R → new R)</h3>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="fu">library</span>(courieR)</span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>routes  <span class="ot">&lt;-</span> <span class="fu">find_routes</span>()</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>old_r   <span class="ot">&lt;-</span> routes<span class="sc">$</span>rscript_path[<span class="sc">!</span>routes<span class="sc">$</span>is_current][<span class="dv">1</span>]</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>new_r   <span class="ot">&lt;-</span> routes<span class="sc">$</span>rscript_path[routes<span class="sc">$</span>is_current]</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="co"># dry run</span></span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="fu">ship</span>(<span class="at">source_path =</span> old_r, <span class="at">target_path =</span> new_r, <span class="at">dry_run =</span> <span class="cn">TRUE</span>, <span class="at">upgrade =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co"># for real</span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a>result <span class="ot">&lt;-</span> <span class="fu">ship</span>(<span class="at">source_path =</span> old_r, <span class="at">target_path =</span> new_r, <span class="at">upgrade =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a>result<span class="sc">$</span>summary</span></code></pre></div>
+</div>
+<div id="two-way-sync-keep-two-r-versions-in-parity" class="section level3">
+<h3>Two-way sync (keep two R versions in parity)</h3>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a>r_a <span class="ot">&lt;-</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>]</span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>r_b <span class="ot">&lt;-</span> routes<span class="sc">$</span>rscript_path[<span class="dv">2</span>]</span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a><span class="co"># push everything A has to B</span></span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a><span class="fu">ship</span>(<span class="at">source_path =</span> r_a, <span class="at">target_path =</span> r_b, <span class="at">upgrade =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a><span class="co"># push everything B has to A</span></span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a><span class="fu">ship</span>(<span class="at">source_path =</span> r_b, <span class="at">target_path =</span> r_a, <span class="at">upgrade =</span> <span class="cn">TRUE</span>)</span></code></pre></div>
+</div>
+<div id="inspect-before-migrating" class="section level3">
+<h3>Inspect before migrating</h3>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a>src  <span class="ot">&lt;-</span> <span class="fu">manifest</span>(<span class="at">rscript_path =</span> old_r)</span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a>tgt  <span class="ot">&lt;-</span> <span class="fu">manifest</span>(<span class="at">rscript_path =</span> new_r)</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a>comp <span class="ot">&lt;-</span> <span class="fu">inventory</span>(src, tgt)</span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co"># only migrate CRAN packages — skip GitHub/unknown sources</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a>cran_missing <span class="ot">&lt;-</span> comp<span class="sc">$</span>missing[comp<span class="sc">$</span>missing<span class="sc">$</span>source <span class="sc">==</span> <span class="st">&quot;CRAN&quot;</span>, ]</span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="fu">cat</span>(<span class="fu">nrow</span>(cran_missing), <span class="st">&quot;CRAN packages to install</span><span class="sc">\n</span><span class="st">&quot;</span>)</span></code></pre></div>
+</div>
+<div id="save-a-manifest-to-disk" class="section level3">
+<h3>Save a manifest to disk</h3>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a>pkgs <span class="ot">&lt;-</span> <span class="fu">manifest</span>(<span class="at">rscript_path =</span> routes<span class="sc">$</span>rscript_path[<span class="dv">1</span>])</span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a><span class="fu">write.csv</span>(pkgs[, <span class="fu">c</span>(<span class="st">&quot;package&quot;</span>, <span class="st">&quot;version&quot;</span>, <span class="st">&quot;source&quot;</span>)], <span class="st">&quot;my_packages.csv&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<p>Restore from a saved manifest on a new machine:</p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a>saved <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;my_packages.csv&quot;</span>, <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a><span class="co"># pak installs from a character vector of package names</span></span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a>pak<span class="sc">::</span><span class="fu">pkg_install</span>(saved<span class="sc">$</span>package)</span></code></pre></div>
+<hr />
+</div>
+</div>
+<div id="dashboard" class="section level2">
+<h2>Dashboard</h2>
+<p>If you prefer point-and-click, <code>open_hub()</code> launches a
+Shiny dashboard that wraps the same pipeline. Install the dashboard
+dependencies first if you haven’t already:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">&quot;shiny&quot;</span>, <span class="st">&quot;bslib&quot;</span>, <span class="st">&quot;bsicons&quot;</span>, <span class="st">&quot;DT&quot;</span>))</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a><span class="fu">open_hub</span>()</span></code></pre></div>
+<p>The Sync tab mirrors the <code>ship()</code> CLI workflow. The
+Advanced tab exposes <code>manifest()</code> output and lets you inspect
+any detected R installation’s full package list.</p>
+<hr />
 </div>
 <div id="tips" class="section level2">
 <h2>Tips</h2>
 <ul>
 <li>courieR skips base and recommended packages — only user-installed
 packages are migrated</li>
-<li>If a package fails to install, check <code>result$results</code> for
-the error message</li>
-<li>CRAN packages are reinstalled fresh from CRAN; packages installed
-from other sources (GitHub, Bioconductor) are detected and sourced via
-pak</li>
-<li>The Sync tab comparison table supports column-level filtering — use
-the filter boxes under each header to narrow to specific packages or
-statuses</li>
+<li><code>ship()</code> uses <code>pak</code> under the hood, which
+resolves dependencies automatically</li>
+<li>GitHub packages require the source repository to be public, or a
+<code>GITHUB_PAT</code> to be set</li>
+<li>If a package fails, check <code>result$results</code> — the
+<code>message</code> column has the pak error</li>
+<li>On Linux without rig, <code>find_routes()</code> may only detect the
+R on <code>$PATH</code>; pass additional paths via
+<code>search_paths</code> if needed</li>
 </ul>
 </div>
 

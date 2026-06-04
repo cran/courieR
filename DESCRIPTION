@@ -1,7 +1,7 @@
 Package: courieR
 Type: Package
 Title: Migrate Installed R Packages Between R Versions
-Version: 0.2.0
+Version: 0.2.2
 Authors@R: 
     person("Lennon", "Li", , "yeli@biostats.ai", role = c("aut", "cre"))
 Description: Detects all R installations on the current machine and migrates
@@ -19,14 +19,15 @@ RoxygenNote: 8.0.0
 Config/testthat/edition: 3
 Imports: processx (>= 3.8.0), callr (>= 3.7.0), pak (>= 0.7.0),
         jsonlite (>= 1.8.0), desc (>= 1.4.0), fs (>= 1.6.0), cli (>=
-        3.6.0), data.table (>= 1.14.0), shiny (>= 1.8.0), bslib (>=
-        0.7.0), bsicons (>= 0.1.2), DT (>= 0.31), stringr (>= 1.5.0)
-Suggests: testthat (>= 3.0.0), withr (>= 3.0.0), mockery (>= 0.4.4),
-        knitr (>= 1.45), rmarkdown (>= 2.26)
+        3.6.0), data.table (>= 1.14.0)
+Suggests: shiny (>= 1.8.0), bslib (>= 0.7.0), bsicons (>= 0.1.2), DT
+        (>= 0.31), stringr (>= 1.5.0), testthat (>= 3.0.0), withr (>=
+        3.0.0), mockery (>= 0.4.4), knitr (>= 1.45), rmarkdown (>=
+        2.26)
 VignetteBuilder: knitr
 NeedsCompilation: no
-Packaged: 2026-05-27 14:08:51 UTC; yeli
+Packaged: 2026-06-04 14:10:35 UTC; Lennon.Li
 Author: Lennon Li [aut, cre]
 Maintainer: Lennon Li <yeli@biostats.ai>
 Repository: CRAN
-Date/Publication: 2026-05-30 13:20:02 UTC
+Date/Publication: 2026-06-04 15:00:06 UTC
