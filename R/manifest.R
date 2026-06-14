@@ -1,10 +1,22 @@
-#' List packages installed in a library, optionally via a different R executable
+#' List packages installed in a library
 #'
-#' @param rscript_path Path to the Rscript executable. Defaults to current session.
-#' @param lib_path Library path to query. Defaults to default `.libPaths()` of the target R.
-#' @param format Return format
-#' @param timeout_sec Timeout for subprocess
-#' @return data.table
+#' Runs a subprocess under the given R executable and returns all
+#' user-installed packages. Base and recommended packages are excluded
+#' automatically.
+#'
+#' @param rscript_path Full path to an `Rscript` executable. Defaults to the
+#'   current R session. Use [find_routes()] to get paths for other
+#'   installations.
+#' @param lib_path Library path to query within the target R. Defaults to the
+#'   first element of `.libPaths()` in that R installation.
+#' @param format `"data.table"` (default) or `"data.frame"`.
+#' @param timeout_sec Maximum seconds to wait for the subprocess. Increase
+#'   this on slow machines or network-mounted drives. Default `30`.
+#' @return A `data.table` (or `data.frame`) with one row per user-installed
+#'   package and columns: `package`, `version`, `source` (`"CRAN"`,
+#'   `"GitHub"`, `"Bioconductor"`, or `"unknown"`), `remotetype`,
+#'   `remoteusername`, `remoterepo`, `libpath`. Base and recommended packages
+#'   are never included in the output.
 #' @examples
 #' \donttest{
 #'   pkgs <- manifest()
@@ -28,7 +40,32 @@ manifest <- function(rscript_path = NULL, lib_path = NULL, format = c("data.tabl
   script_file <- tempfile(pattern = "courieR_manifest_", fileext = ".R")
   on.exit(if (fs::file_exists(script_file)) fs::file_delete(script_file), add = TRUE)
 
-  lib_arg <- if (is.null(lib_path)) "NULL" else deparse(lib_path)
+  # Strip the *parent* R session's library/home env vars before launching the
+  # target R (see child_r_env()). Otherwise the target R reports the parent's
+  # library instead of its own - making every installation appear to share one
+  # library. The target R still reads its own .Renviron/.Rprofile, so
+  # user-configured paths survive.
+  child_env <- child_r_env()
+
+  # When lib_path is not explicit, fetch the target R's real .libPaths() using its
+  # normal startup (reads .Rprofile/.Renviron), so user-configured paths are included.
+  if (is.null(lib_path)) {
+    lp_res <- tryCatch(
+      processx::run(
+        rscript_path,
+        c("--no-save", "-e", "cat(paste(.libPaths(), collapse = '\n'))"),
+        env = child_env,
+        error_on_status = FALSE,
+        timeout = 10
+      ),
+      error = function(e) NULL
+    )
+    if (!is.null(lp_res) && lp_res$status == 0 && nzchar(trimws(lp_res$stdout))) {
+      lib_path <- trimws(strsplit(trimws(lp_res$stdout), "\n")[[1]])
+    }
+  }
+
+  lib_arg <- if (is.null(lib_path)) "NULL" else paste(deparse(lib_path), collapse = "\n")
 
   script_content <- paste0('
 suppressPackageStartupMessages({
@@ -37,6 +74,20 @@ suppressPackageStartupMessages({
                        fields = c("Package","Version","Priority","Repository","RemoteType","RemoteUsername","RemoteRepo")),
     stringsAsFactors = FALSE
   )
+  if (nrow(pkgs) == 0) {
+    cat("__COURIERS_MANIFEST_START__\n[]\n__COURIERS_MANIFEST_END__\n")
+    q("no", status = 0)
+  }
+  base_lib      <- tolower(normalizePath(.Library, winslash = "/", mustWork = FALSE))
+  lib_norm      <- tolower(normalizePath(pkgs$LibPath, winslash = "/", mustWork = FALSE))
+  base_pkg_list <- tryCatch(
+    rownames(installed.packages(priority = c("base", "recommended"))),
+    error = function(e) character(0)
+  )
+  is_base <- (!is.na(pkgs$Priority) & pkgs$Priority %in% c("base", "recommended")) |
+             lib_norm == base_lib |
+             pkgs$Package %in% base_pkg_list
+  pkgs <- pkgs[!is_base, , drop = FALSE]
   if (nrow(pkgs) == 0) {
     cat("__COURIERS_MANIFEST_START__\n[]\n__COURIERS_MANIFEST_END__\n")
     q("no", status = 0)
@@ -67,7 +118,8 @@ suppressPackageStartupMessages({
   res <- tryCatch(
     processx::run(
       command = rscript_path,
-      args = c("--vanilla", script_file),
+      args = c("--no-save", "--no-restore", "--no-site-file", "--no-init-file", script_file),
+      env = child_env,
       timeout = timeout_sec,
       error_on_status = FALSE,
       windows_verbatim_args = FALSE

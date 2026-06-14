@@ -1,11 +1,11 @@
 ## ----setup, include = FALSE---------------------------------------------------
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 
-## -----------------------------------------------------------------------------
+## ----eval=FALSE---------------------------------------------------------------
 # install.packages("courieR")
 
-## -----------------------------------------------------------------------------
-# install.packages(c("shiny", "bslib", "bsicons", "DT"))
+## ----eval=FALSE---------------------------------------------------------------
+# pak::pkg_install("lennon-li/courieR")
 
 ## -----------------------------------------------------------------------------
 # library(courieR)
@@ -38,9 +38,6 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 # #> [1] 312
 
 ## -----------------------------------------------------------------------------
-# user_pkgs <- src_pkgs[is.na(src_pkgs$priority) | !(src_pkgs$priority %in% c("base", "recommended")), ]
-
-## -----------------------------------------------------------------------------
 # src_pkgs <- manifest(rscript_path = routes$rscript_path[2])  # old R
 # tgt_pkgs <- manifest(rscript_path = routes$rscript_path[1])  # new R
 # 
@@ -67,10 +64,10 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 # #>  3:   officer   0.6.6    CRAN
 # #>  ...
 # 
-# comp$outdated[, c("package", "version_src", "version_tgt", "source")]
-# #>    package version_src version_tgt source
-# #> 1:  ggplot2       3.5.1       3.4.4   CRAN
-# #> 2:   tibble       3.2.1       3.2.0   CRAN
+# comp$outdated[, c("package", "version.x", "version.y", "source")]
+# #>    package version.x version.y source
+# #> 1:  ggplot2     3.5.1     3.4.4   CRAN
+# #> 2:   tibble     3.2.1     3.2.0   CRAN
 
 ## -----------------------------------------------------------------------------
 # result <- ship(
@@ -101,17 +98,20 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 # )
 
 ## -----------------------------------------------------------------------------
-# # summary counts
-# result$summary
-# #> $installed   47
-# #> $upgraded    12
-# #> $failed       1
-# #> $skipped      0
+# # per-package outcomes
+# result$results
+# #>     package  status                       message
+# #>  1: bookdown success                     Installed
+# #>  2:     brms success                     Installed
+# #>  3:    rJava   error  installation of rJava failed...
 # 
-# # per-package results
-# result$results[result$results$status == "error", c("package", "message")]
-# #>    package                         message
-# #> 1:    rJava  installation of rJava failed...
+# # count by outcome
+# table(result$results$status)
+# #>   error success
+# #>       1      58
+# 
+# # failed packages only
+# result$results[result$results$status == "error", ]
 
 ## -----------------------------------------------------------------------------
 # # mixed-source example — all handled automatically
@@ -122,27 +122,34 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 # #> 3:    DESeq2  Bioconductor  bioc::DESeq2
 
 ## -----------------------------------------------------------------------------
+# # explicit mode
+# ship(source_path = old_r, target_path = new_r, mode = "offline")
+
+## -----------------------------------------------------------------------------
 # library(courieR)
 # 
+# # dry run first
+# migrate("4.5.2", "4.6.0", dry_run = TRUE)
+# 
+# # for real
+# result <- migrate("4.5.2", "4.6.0")
+# table(result$results$status)
+
+## -----------------------------------------------------------------------------
 # routes  <- find_routes()
 # old_r   <- routes$rscript_path[!routes$is_current][1]
 # new_r   <- routes$rscript_path[routes$is_current]
 # 
-# # dry run
-# ship(source_path = old_r, target_path = new_r, dry_run = TRUE, upgrade = TRUE)
-# 
-# # for real
 # result <- ship(source_path = old_r, target_path = new_r, upgrade = TRUE)
-# result$summary
 
 ## -----------------------------------------------------------------------------
 # r_a <- routes$rscript_path[1]
 # r_b <- routes$rscript_path[2]
 # 
-# # push everything A has to B
+# # push everything A has into B
 # ship(source_path = r_a, target_path = r_b, upgrade = TRUE)
 # 
-# # push everything B has to A
+# # then push everything B has into A
 # ship(source_path = r_b, target_path = r_a, upgrade = TRUE)
 
 ## -----------------------------------------------------------------------------
@@ -164,6 +171,12 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 # pak::pkg_install(saved$package)
 
 ## -----------------------------------------------------------------------------
-# install.packages(c("shiny", "bslib", "bsicons", "DT"))
-# open_hub()
+# library(courieR)
+# hub()
+
+## ----bulk-dispatch-gif, eval=TRUE, echo=FALSE, out.width="100%", fig.cap="Bulk Dispatch: detect R installations, click Compare, review the colour-coded summary chips and package table, then Ship. The log pane on the right shows real-time progress; a live hero panel counts delivered packages during the ship."----
+knitr::include_graphics("figures/bulk_dispatch.gif")
+
+## ----custom-dispatch-gif, eval=TRUE, echo=FALSE, out.width="100%", fig.cap="Custom Dispatch: colour-coded filter chips narrow the table to the statuses you care about; check individual packages and press Ship. The Repo column highlights packages with an unknown source in red."----
+knitr::include_graphics("figures/custom_dispatch.gif")
 

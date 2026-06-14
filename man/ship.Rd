@@ -10,37 +10,80 @@ ship(
   packages = NULL,
   dry_run = FALSE,
   upgrade = FALSE,
+  log_callback = NULL,
+  mode = c("online", "offline", "preserve"),
+  source_pkgs = NULL,
+  target_pkgs = NULL,
   ...
 )
 }
 \arguments{
-\item{source_path}{Rscript path of the source installation}
+\item{source_path}{Full path to the \code{Rscript} executable of the source
+installation (the one you are copying packages \emph{from}). Use
+\code{\link[=find_routes]{find_routes()}} to discover available paths.}
 
-\item{target_path}{Rscript path of the target installation}
+\item{target_path}{Full path to the \code{Rscript} executable of the target
+installation (the one you are installing packages \emph{into}). The target
+R must have \code{pak} installed for \code{mode = "online"} or pak fallbacks.}
 
-\item{packages}{Optional character vector of packages to ship. If NULL, ships all non-base missing/outdated packages.}
+\item{packages}{Character vector of package names to act on. If \code{NULL}
+(the default), all packages that are missing from or outdated in the
+target are included.}
 
-\item{dry_run}{Logical. If TRUE, return plan without installing.}
+\item{dry_run}{If \code{TRUE}, build and return the installation plan without
+installing anything. Use this to review what will happen before
+committing to a sync.}
 
-\item{upgrade}{Logical. Passed to pak}
+\item{upgrade}{Passed to \code{\link[pak:pkg_install]{pak::pkg_install()}} in online mode. The packages
+in the plan (missing or outdated in the target) are always installed at
+the latest compatible version regardless. If \code{TRUE}, pak additionally
+upgrades every outdated \emph{dependency} of those packages in the target
+library; if \code{FALSE} (the default), dependencies are only changed when a
+version requirement forces it, which is much faster.}
 
-\item{...}{Extra arguments}
+\item{log_callback}{Optional function of one argument. When provided, it is
+called with a single character string for each progress message emitted
+during package transfer.}
+
+\item{mode}{Transfer mode: \code{"online"} reinstalls via pak (default),
+\code{"offline"} copies package directories by file and skips packages without
+a valid source path, and \code{"preserve"} copies first then falls back to a
+pinned pak spec for packages that could not be copied.}
+
+\item{source_pkgs, target_pkgs}{Optional pre-scanned manifests (as returned by
+\code{\link[=manifest]{manifest()}}) for the source and target installations. When supplied, the
+corresponding \code{\link[=manifest]{manifest()}} subprocess scan is skipped, avoiding redundant
+library scans when the caller has already scanned both installations.}
+
+\item{...}{Reserved for future arguments.}
 }
 \value{
-A list with shipment results
+A named list with the following elements:
+\describe{
+\item{\code{plan}}{\code{data.table} of planned actions with columns \code{package},
+\code{action} (\code{"install"} or \code{"upgrade"}), \code{mode}, \code{version.x} (source
+version), \code{version.y} (target version, \code{NA} if the package is
+missing), and \code{pak_spec} (the spec passed to pak).}
+\item{\code{results}}{\code{data.table} of per-package outcomes with columns
+\code{package}, \code{status} (\code{"success"}, \code{"skipped"}, or \code{"error"}), and
+\code{message}.}
+\item{\code{comparison}}{The raw \code{\link[=inventory]{inventory()}} comparison table.}
+\item{\code{dry_run}}{\code{TRUE} if no packages were installed.}
+\item{\code{elapsed_sec}}{Total wall-clock time in seconds.}
+}
 }
 \description{
-Ship packages between R installations
+Compares the package libraries of two R installations and transfers missing
+or outdated packages into the target.
 }
 \section{Safety}{
 
-\code{ship()} installs packages into the target R library via \code{\link[pak:pkg_install]{pak::pkg_install()}}
-running in a subprocess. Set \code{dry_run = TRUE} to preview the migration plan
-without installing anything. When \code{dry_run = FALSE} (the default), pak
-from the current R session is used to install into the target library, which
-is the correct design for a migration tool (the source R need not have pak
-installed). All subprocess calls are confined to the target library path; no
-files are written outside the target library or the R temporary directory.
+\code{ship()} can install packages into the target R library via
+\code{\link[pak:pkg_install]{pak::pkg_install()}} running in a subprocess, or copy package directories
+directly for offline/preserve transfers. Set \code{dry_run = TRUE} to preview the
+migration plan without installing or copying anything. The source R need not
+have pak installed. Subprocess calls and file copies are confined to the
+target library path and R temporary directory.
 }
 
 \examples{

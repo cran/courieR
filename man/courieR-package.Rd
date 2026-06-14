@@ -6,22 +6,23 @@
 \alias{courieR-package}
 \title{courieR: Migrate Installed R Packages Between R Versions}
 \description{
-Detects all R installations on the current machine and migrates installed R packages between them. Provides find_routes() to discover R versions, manifest() to scan package libraries via 'subprocess', inventory() to compare two libraries, and ship() to install packages into a target R version using 'pak'. Includes a Shiny dashboard (open_hub()) for interactive one-way and two-way migration.
+Detects all R installations on the current machine and migrates installed R packages between them. Provides find_routes() to discover R versions, manifest() to scan package libraries in a subprocess, inventory() to compare two libraries, and ship() to install packages into a target R version using 'pak'. Includes a Shiny dashboard (open_hub()) for interactive source-to-target migration.
 }
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://lennon-li.github.io/courieR/}
   \item \url{https://github.com/lennon-li/courieR}
   \item Report bugs at \url{https://github.com/lennon-li/courieR/issues}
 }
 
 }
 \author{
-\strong{Maintainer}: Lennon Li \email{yeli@biostats.ai}
+\strong{Maintainer}: Lennon Li \email{yeli@biostats.ai} (\href{https://orcid.org/0000-0001-6338-7474}{ORCID})
 
 Authors:
 \itemize{
-  \item Lennon Li \email{yeli@biostats.ai}
+  \item Lennon Li \email{yeli@biostats.ai} (\href{https://orcid.org/0000-0001-6338-7474}{ORCID})
 }
 
 }
