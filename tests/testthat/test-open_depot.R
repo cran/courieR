@@ -1,9 +1,9 @@
 test_that("open_depot creates directories and gitignore", {
-  withr::local_tempdir("test_dir")
+  project <- withr::local_tempdir("test_dir")
 
-  res <- open_depot(".")
+  res <- open_depot(project)
 
-  base_dir <- fs::path(".", ".courier-depot")
+  base_dir <- fs::path(project, ".courier-depot")
   expect_equal(as.character(fs::path_abs(res)), as.character(fs::path_abs(base_dir)))
 
   expect_true(fs::dir_exists(base_dir))
@@ -17,5 +17,5 @@ test_that("open_depot creates directories and gitignore", {
   expect_equal(readLines(fs::path(base_dir, ".gitignore")), "*")
 
   # Idempotency check
-  expect_silent(open_depot("."))
+  expect_silent(open_depot(project))
 })

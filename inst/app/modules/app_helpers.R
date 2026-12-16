@@ -42,17 +42,8 @@ make_log_appender <- function(log_rv, dom_id, max_lines = NULL) {
   }
 }
 
-# Render one stored log entry to HTML for a full log-panel redraw, coloring
-# "[ERR] "-prefixed entries red. Shared by mod_sync's and mod_depot_ship's log
-# panel renderUI().
-format_courier_log_entry <- function(entry) {
-  if (startsWith(entry, "[ERR] ")) {
-    clean <- htmltools::htmlEscape(substr(entry, 7L, nchar(entry)))
-    sprintf('<span class="sync-log-error">%s</span>', clean)
-  } else {
-    htmltools::htmlEscape(entry)
-  }
-}
+# Shared log rendering is implemented in the package namespace.
+format_courier_log_entry <- courieR:::format_courier_log_entry
 
 # Build the hero_js(fn, arg) bridge that calls a named JS global's method,
 # e.g. window.courierBulkHero.status("..."). Silently no-ops if that JS

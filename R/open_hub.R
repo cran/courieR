@@ -67,3 +67,15 @@ project_hub_app <- function(app_dir, project_path) {
 hub <- function(project_path = NULL, port = NULL, launch.browser = TRUE) {
   open_hub(project_path = project_path, port = port, launch.browser = launch.browser)
 }
+
+# Render one stored log entry to HTML for a full log-panel redraw, coloring
+# "[ERR] "-prefixed entries red. Shared by mod_sync's and mod_depot_ship's log
+# panel renderUI().
+format_courier_log_entry <- function(entry) {
+  if (startsWith(entry, "[ERR] ")) {
+    clean <- htmltools::htmlEscape(substr(entry, 7L, nchar(entry)))
+    sprintf('<span class="sync-log-error">%s</span>', clean)
+  } else {
+    htmltools::htmlEscape(entry)
+  }
+}

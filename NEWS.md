@@ -1,4 +1,12 @@
-# courieR (development version)
+# courieR 0.3.3
+
+* Fixed the macOS cancellation test to verify that the selected R process
+  and its nested R child actually stop before fallback cleanup. This changes
+  the test, not runtime cancellation behavior.
+* Declared the dashboard's existing htmltools dependency and isolated the
+  depot test in a temporary directory.
+
+# courieR 0.3.2
 
 * `dispatch()` now runs the requested Rscript and stops jobs that reach their
   elapsed timeout. Background jobs retain their existing process handle and
@@ -11,8 +19,6 @@
   coordinates and reports the highest valid CVSS score and lookup outcome.
 * Added a Project dependencies panel to Tools when the dashboard opens
   with `open_hub(project_path)` or `hub(project_path)`.
-
-# courieR 0.3.2
 
 * Fixed `manifest()` failing on large library listings when its subprocess
   output exceeded the regex engine's match limit. The parser now reads JSON

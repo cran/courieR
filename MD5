@@ -1,7 +1,7 @@
-4f43156edd2802e9a1ce95d350f19e71 *DESCRIPTION
+a7592d3fa31864bdd8e2b0806b837ab4 *DESCRIPTION
 d7600574e2ea3a574a63efa7c948cea0 *LICENSE
 ef27d5cdfa94c9c6e8f560233a710c97 *NAMESPACE
-835ddc4b532bc4ba39660ec1e7d60937 *NEWS.md
+cff22d67a5435d904f7cc6382899fb11 *NEWS.md
 6e10a1c0ce281d6655c0ff62177d58b4 *R/app-imports.R
 dc5f17c55a157d36ec7c2e879d2455a6 *R/copy_packages.R
 6728f60fd3cbe2552a1f02403093b9b5 *R/courieR-package.R
@@ -13,7 +13,7 @@ b6f90dbdb94955ad492274e314de9765 *R/inventory.R
 271b6c339de491c5da290e114e99f89c *R/manifest.R
 cc1a52c5419b241fb20f72fe34392c76 *R/migrate.R
 11bed2f2f33bf3acddfdeaf800ad65c3 *R/open_depot.R
-41a1238017ffa36bbc711138feaa9797 *R/open_hub.R
+b6863a025008471a9ae456b5cba5d90a *R/open_hub.R
 2ded967a8ca5f9a139daae697329c27c *R/parse_dispatch_log.R
 f287d047b3547f64d7f80f5b8c2bc4ce *R/parse_inspection_log.R
 ef8809768025bbb492eff37df6a1be38 *R/project_risk.R
@@ -28,7 +28,7 @@ e296957d6a93a25d61a8abcf2e9e5fa4 *R/wrap.R
 6ff79506a875e8c7a4359e749c6e71a2 *build/vignette.rds
 bad183c46b8ade4888d6272a18b633be *inst/WORDLIST
 356d19897b64d2b57ecd2a9f84c869c8 *inst/app/global.R
-fdd457b9e45143587b3cb7b5dcba01e0 *inst/app/modules/app_helpers.R
+6c412b87447a8c1ee563839f2e8c87ef *inst/app/modules/app_helpers.R
 bd74e7124076a6b79cde5c3dcea80091 *inst/app/modules/mod_depot_ship.R
 d4235ecd0d15631f9b708eef028eb468 *inst/app/modules/mod_error_reporter.R
 29acd06d5e54f0fa3ca5b11daeeaf08b *inst/app/modules/mod_manifest.R
@@ -74,7 +74,7 @@ b61f2af849e3b207967a921d6728f171 *tests/testthat/test-app-refresh.R
 37f517a599389d3bb5bba1b2dfc6c22b *tests/testthat/test-copy-packages.R
 1e6156f45d30dd5dcb7ca4cf4bab068a *tests/testthat/test-depot-ship-batches.R
 0f5a33fa68cc7a4d5569b3e7c62c8791 *tests/testthat/test-depot-ship-selection.R
-bd317579ec8da7444de518a15b0792a5 *tests/testthat/test-dispatch.R
+b5a7e50a0f12469bfe233a6f7ae9c754 *tests/testthat/test-dispatch.R
 bb8acbbe195d07e9f0b5b4ed6ba7098a *tests/testthat/test-e2e-ship.R
 5a15474d67b63f0e2ee18b8fb93db319 *tests/testthat/test-eligible-targets.R
 5b2943177a6f183d61e211b6af824728 *tests/testthat/test-estimate.R
@@ -84,7 +84,8 @@ a8a5a3ccd58e41010476021c8fa79582 *tests/testthat/test-inventory.R
 b2fc6b33a5f20fed10adfdf41d84268f *tests/testthat/test-manifest.R
 e13dcd90d8e4ba80cd2725411084cdb2 *tests/testthat/test-migrate.R
 fd257099bb01d256ca071ad14c79db94 *tests/testthat/test-mod_error_reporter.R
-3c21d9004941a16d0c6da4a34210b610 *tests/testthat/test-open_depot.R
+9f9fc6d9ce14066477785f28dbc8c3cd *tests/testthat/test-open_depot.R
+256c5700a20c7e5aa36bde0325cea3d6 *tests/testthat/test-open_hub.R
 15cbb8b4011e8f1fffde8e30510f17f3 *tests/testthat/test-parse_dispatch_log.R
 ab4ea55dbc30c465ac88f09d9f2be878 *tests/testthat/test-parse_inspection_log.R
 180cb4596c79ddacaad442e2966572bb *tests/testthat/test-project-hub.R
